@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Calculadora de Lotaje</title>
+  <title>Calculadora de Lotaje Pro</title>
   <style>
     body {
       font-family: Arial;
@@ -26,7 +26,7 @@
 </head>
 <body>
 
-  <h1>Calculadora de Lotaje</h1>
+  <h1>Calculadora de Lotaje PRO</h1>
 
   <select id="par">
     <option value="10">EURUSD</option>
@@ -37,7 +37,8 @@
 
   <br>
 
-  <input type="number" id="riesgo" placeholder="Riesgo ($)">
+  <input type="number" id="balance" placeholder="Balance de la cuenta ($)">
+  <input type="number" id="riesgo" placeholder="Riesgo (%)">
   <input type="number" id="sl" placeholder="Stop Loss (pips)">
 
   <br>
@@ -45,20 +46,29 @@
   <button onclick="calcular()">Calcular</button>
 
   <h2 id="resultado"></h2>
+  <p id="detalle"></p>
 
   <script>
     function calcular() {
-      let riesgo = document.getElementById("riesgo").value;
+      let balance = document.getElementById("balance").value;
+      let riesgoPorcentaje = document.getElementById("riesgo").value;
       let sl = document.getElementById("sl").value;
       let pip = document.getElementById("par").value;
 
-      if (riesgo <= 0 || sl <= 0) {
+      if (balance <= 0 || riesgoPorcentaje <= 0 || sl <= 0) {
         document.getElementById("resultado").innerText = "Datos inválidos";
         return;
       }
 
-      let lotaje = riesgo / (sl * pip);
+      // Calcular riesgo en dinero
+      let riesgoDinero = balance * (riesgoPorcentaje / 100);
+
+      // Calcular lotaje
+      let lotaje = riesgoDinero / (sl * pip);
+
       document.getElementById("resultado").innerText = "Lotaje: " + lotaje.toFixed(2);
+      document.getElementById("detalle").innerText = 
+        "Riesgo en $: " + riesgoDinero.toFixed(2);
     }
   </script>
 
