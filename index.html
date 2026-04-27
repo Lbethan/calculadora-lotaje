@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculadora de Lotaje</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f172a;
+      color: white;
+      text-align: center;
+      padding: 40px;
+    }
+    input, select, button {
+      margin: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+    }
+    button {
+      background: #22c55e;
+      color: black;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Calculadora de Lotaje</h1>
+
+  <select id="par">
+    <option value="10">EURUSD</option>
+    <option value="10">GBPUSD</option>
+    <option value="9">USDJPY</option>
+    <option value="1">XAUUSD</option>
+  </select>
+
+  <br>
+
+  <input type="number" id="riesgo" placeholder="Riesgo ($)">
+  <input type="number" id="sl" placeholder="Stop Loss (pips)">
+
+  <br>
+
+  <button onclick="calcular()">Calcular</button>
+
+  <h2 id="resultado"></h2>
+
+  <script>
+    function calcular() {
+      let riesgo = document.getElementById("riesgo").value;
+      let sl = document.getElementById("sl").value;
+      let pip = document.getElementById("par").value;
+
+      if (riesgo <= 0 || sl <= 0) {
+        document.getElementById("resultado").innerText = "Datos inválidos";
+        return;
+      }
+
+      let lotaje = riesgo / (sl * pip);
+      document.getElementById("resultado").innerText = "Lotaje: " + lotaje.toFixed(2);
+    }
+  </script>
+
+</body>
+</html>
