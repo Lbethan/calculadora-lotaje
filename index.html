@@ -2,31 +2,80 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Calculadora de Lotaje Pro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Lotaje PRO</title>
+
   <style>
     body {
-      font-family: Arial;
+      font-family: Arial, sans-serif;
       background: #0f172a;
       color: white;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+
+    h1 {
       text-align: center;
-      padding: 40px;
+      font-size: 22px;
+      margin-bottom: 20px;
     }
-    input, select, button {
-      margin: 10px;
-      padding: 10px;
-      border-radius: 8px;
+
+    select, input, button {
+      width: 100%;
+      margin: 8px 0;
+      padding: 12px;
+      border-radius: 10px;
       border: none;
+      font-size: 16px;
     }
+
+    input {
+      background: #0f172a;
+      color: white;
+    }
+
     button {
       background: #22c55e;
       color: black;
+      font-weight: bold;
       cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .resultado {
+      margin-top: 15px;
+      text-align: center;
+    }
+
+    .resultado h2 {
+      margin: 10px 0;
+      font-size: 24px;
+    }
+
+    .hint {
+      font-size: 12px;
+      opacity: 0.7;
+      text-align: center;
     }
   </style>
 </head>
 <body>
 
-  <h1>Calculadora de Lotaje PRO</h1>
+<div class="container">
+
+  <h1>Calculadora de Lotaje</h1>
 
   <select id="par">
     <option value="10">EURUSD</option>
@@ -35,42 +84,83 @@
     <option value="1">XAUUSD</option>
   </select>
 
-  <br>
+  <input type="number" id="balance" placeholder="Balance ($)">
+  
+  <input type="number" id="riesgoPorcentaje" placeholder="Riesgo (%)">
+  <input type="number" id="riesgoDinero" placeholder="Riesgo ($)">
 
-  <input type="number" id="balance" placeholder="Balance de la cuenta ($)">
-  <input type="number" id="riesgo" placeholder="Riesgo (%)">
   <input type="number" id="sl" placeholder="Stop Loss (pips)">
-
-  <br>
 
   <button onclick="calcular()">Calcular</button>
 
-  <h2 id="resultado"></h2>
-  <p id="detalle"></p>
+  <div class="resultado">
+    <h2 id="resultado"></h2>
+    <p id="detalle"></p>
+  </div>
 
-  <script>
-    function calcular() {
-      let balance = document.getElementById("balance").value;
-      let riesgoPorcentaje = document.getElementById("riesgo").value;
-      let sl = document.getElementById("sl").value;
-      let pip = document.getElementById("par").value;
+  <p class="hint">Tip: usa % o $, no ambos</p>
 
-      if (balance <= 0 || riesgoPorcentaje <= 0 || sl <= 0) {
-        document.getElementById("resultado").innerText = "Datos inválidos";
-        return;
-      }
+</div>
 
-      // Calcular riesgo en dinero
-      let riesgoDinero = balance * (riesgoPorcentaje / 100);
+<script>
 
-      // Calcular lotaje
-      let lotaje = riesgoDinero / (sl * pip);
+  // 🔄 Cargar datos guardados
+  window.onload = function() {
+    document.getElementById("balance").value = localStorage.getItem("balance") || "";
+    document.getElementById("riesgoPorcentaje").value = localStorage.getItem("riesgoPorcentaje") || "";
+    document.getElementById("riesgoDinero").value = localStorage.getItem("riesgoDinero") || "";
+    document.getElementById("par").value = localStorage.getItem("par") || "10";
+  };
 
-      document.getElementById("resultado").innerText = "Lotaje: " + lotaje.toFixed(2);
-      document.getElementById("detalle").innerText = 
-        "Riesgo en $: " + riesgoDinero.toFixed(2);
+  // 💾 Guardar automáticamente
+  function guardarDatos() {
+    localStorage.setItem("balance", document.getElementById("balance").value);
+    localStorage.setItem("riesgoPorcentaje", document.getElementById("riesgoPorcentaje").value);
+    localStorage.setItem("riesgoDinero", document.getElementById("riesgoDinero").value);
+    localStorage.setItem("par", document.getElementById("par").value);
+  }
+
+  // 🧠 Evitar conflictos (% vs $)
+  document.getElementById("riesgoPorcentaje").addEventListener("input", function() {
+    if (this.value) document.getElementById("riesgoDinero").value = "";
+  });
+
+  document.getElementById("riesgoDinero").addEventListener("input", function() {
+    if (this.value) document.getElementById("riesgoPorcentaje").value = "";
+  });
+
+  function calcular() {
+    let balance = parseFloat(document.getElementById("balance").value);
+    let riesgoPorcentaje = parseFloat(document.getElementById("riesgoPorcentaje").value);
+    let riesgoDineroInput = parseFloat(document.getElementById("riesgoDinero").value);
+    let sl = parseFloat(document.getElementById("sl").value);
+    let pip = parseFloat(document.getElementById("par").value);
+
+    let riesgoDinero;
+
+    if (riesgoDineroInput > 0) {
+      riesgoDinero = riesgoDineroInput;
+    } else if (riesgoPorcentaje > 0 && balance > 0) {
+      riesgoDinero = balance * (riesgoPorcentaje / 100);
+    } else {
+      document.getElementById("resultado").innerText = "Completa riesgo (%) o ($)";
+      return;
     }
-  </script>
+
+    if (sl <= 0) {
+      document.getElementById("resultado").innerText = "SL inválido";
+      return;
+    }
+
+    let lotaje = riesgoDinero / (sl * pip);
+
+    document.getElementById("resultado").innerText = "Lotaje: " + lotaje.toFixed(2);
+    document.getElementById("detalle").innerText = "Riesgo: $" + riesgoDinero.toFixed(2);
+
+    guardarDatos();
+  }
+
+</script>
 
 </body>
 </html>
